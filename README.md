@@ -10,7 +10,7 @@ A MagicMirror Module for your Tado Smart Thermostat.
 * The hot water temperature, if not available; the current power state
 
 ### Screenshot
-![screenshot](https://github.com/WouterEekhout/MMM-Tado/blob/master/img/screenshot.png)
+![screenshot](https://github.com/rroggi/MMM-Tado/blob/master/img/screenshot.png)
 
 ## Installation
 
@@ -21,7 +21,7 @@ cd ~/MagicMirror/modules
 
 Clone this repository:
 ````
-git clone https://github.com/WouterEekhout/MMM-Tado
+git clone https://github.com/rroggi/MMM-Tado
 ````
 
 Install NPM dependencies from inside the MMM-Tado folder:
