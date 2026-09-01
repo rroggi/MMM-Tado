@@ -89,8 +89,17 @@ module.exports = NodeHelper.create({
             this.saveTokens(response.data);
         } catch (error) {
             logger.error("MMM-Tado: Failed to refresh access token", error.response ? error.response.data : error.message);
-            this.accessToken = null;
-            this.refreshToken = null;
+            // Only discard the refresh token when Tado's server actually rejected it
+            // (e.g. revoked/expired -> real re-auth needed). A network-level failure
+            // (DNS blip, timeout, connection reset - no response at all) says nothing
+            // about the token's validity, so keep it and retry next cycle with the
+            // same token instead of forcing a permanent "no valid tokens" state that
+            // only a full restart could recover from. See incident 2026-09-01: a
+            // transient "Could not resolve host" wiped a token that was still good.
+            if (error.response) {
+                this.accessToken = null;
+                this.refreshToken = null;
+            }
         }
     },
 
