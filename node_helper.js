@@ -10,6 +10,24 @@ const TADO_API_URL = "https://my.tado.com/api/v2";
 const TOKEN_FILE = path.join(__dirname, "../../config/tokens/tado_tokens.json");
 const EXPIRY_BUFFER_MS = 30 * 1000; // 30 seconds buffer
 
+/**
+ * Renders an axios error as a readable string for logging.
+ * mocha-logger just prints whatever it's given via console.log, so a raw
+ * object argument shows up as the useless "[object Object]" and a missing
+ * response body (e.g. Tado's empty-bodied 429 rate-limit response) shows up
+ * as nothing at all - either way, no useful information for debugging.
+ * @param {Error} error - The error caught from an axios request
+ * @returns {string} A human-readable description including the HTTP status when available
+ */
+function describeError(error) {
+    if (error.response) {
+        const { status, data } = error.response;
+        const body = data && (typeof data === "object" ? JSON.stringify(data) : String(data));
+        return body ? `HTTP ${status}: ${body}` : `HTTP ${status} (empty response body)`;
+    }
+    return error.message;
+}
+
 module.exports = NodeHelper.create({
     tadoMe: {},
     tadoHomes: [],
@@ -88,7 +106,7 @@ module.exports = NodeHelper.create({
             this.setAuthData(response.data);
             this.saveTokens(response.data);
         } catch (error) {
-            logger.error("MMM-Tado: Failed to refresh access token", error.response ? error.response.data : error.message);
+            logger.error("MMM-Tado: Failed to refresh access token", describeError(error));
             // Only discard the refresh token when Tado's server actually rejected it
             // (e.g. revoked/expired -> real re-auth needed). A network-level failure
             // (DNS blip, timeout, connection reset - no response at all) says nothing
@@ -155,7 +173,7 @@ module.exports = NodeHelper.create({
             logger.log("MMM-Tado: Successfully fetched all Tado data");
             this.sendSocketNotification('NEW_DATA', { tadoMe: this.tadoMe, tadoHomes: this.tadoHomes });
         } catch (error) {
-            logger.error("MMM-Tado: Failed to fetch Tado data", error.response ? error.response.data : error.message);
+            logger.error("MMM-Tado: Failed to fetch Tado data", describeError(error));
         }
     },
 
