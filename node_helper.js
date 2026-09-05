@@ -165,7 +165,20 @@ module.exports = NodeHelper.create({
             logger.log("MMM-Tado: Storing config and starting data fetch");
             this.config = payload;
             this.fetchTadoData();
-            setInterval(() => {
+
+            // CONFIG is re-sent by the frontend on every page load (mirror reload,
+            // opening the tablet/browser view, ...), not just on a real node_helper
+            // restart. Without clearing the previous timer here, every such reload
+            // added another parallel setInterval that never went away for the
+            // lifetime of this process - multiple timers all polling independently
+            // at updateInterval quietly multiplied the real request rate and burned
+            // through Tado's daily API quota hours into the day (seen 2026-09-05:
+            // ~1275 completed fetch cycles by 08:52, way more than a single 5-minute
+            // timer could produce since midnight -> HTTP 429 for the rest of the day).
+            if (this.updateTimer) {
+                clearInterval(this.updateTimer);
+            }
+            this.updateTimer = setInterval(() => {
                 logger.log("MMM-Tado: Scheduled data fetch");
                 this.fetchTadoData();
             }, this.config.updateInterval);
