@@ -102,12 +102,6 @@ Module.register("MMM-Tado", {
                         var temperatureTextWrapper = document.createTextNode(zone.state.sensorDataPoints.insideTemperature.fahrenheit + "°");
                     }
                     temperatureWrapper.appendChild(temperatureTextWrapper);
-                    if (zone.state.activityDataPoints.heatingPower.percentage > 0) {
-                        //The zone is heating
-                        let heatingWrapper = document.createElement("i");
-                        heatingWrapper.className = "fa fa-fire bright";
-                        temperatureWrapper.appendChild(heatingWrapper);
-                    }
                     secondTableDateWrapper.appendChild(temperatureWrapper);
 
                     //target temperature
@@ -127,6 +121,18 @@ Module.register("MMM-Tado", {
                     }
                     temperatureTargetWrapper.appendChild(temperatureTargetTextWrapper);
                     secondTableDateWrapper.appendChild(temperatureTargetWrapper);
+
+                    //heating power, only while the zone is heating
+                    const heatingPower = zone.state.activityDataPoints.heatingPower.percentage;
+                    if (heatingPower > 0) {
+                        let heatingWrapper = document.createElement("span");
+                        heatingWrapper.className = "tado-heating xsmall";
+                        let heatingIconWrapper = document.createElement("i");
+                        heatingIconWrapper.className = "fa fa-fire";
+                        heatingWrapper.appendChild(heatingIconWrapper);
+                        heatingWrapper.appendChild(document.createTextNode(Math.round(heatingPower) + "%"));
+                        secondTableDateWrapper.appendChild(heatingWrapper);
+                    }
 
                     let breakLine = document.createElement("br");
                     secondTableDateWrapper.appendChild(breakLine);
