@@ -24,6 +24,10 @@
     padding-right: 5px;
 }
 
+.tado-table-data .tado-heating i {
+    padding-right: 1px;
+}
+
 
 @font-face {
     font-family:tadoicons;
