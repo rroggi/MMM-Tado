@@ -4,9 +4,9 @@
 Module.register("MMM-Tado", {
     // Default module config.
     defaults: {
-        username: '',
-        password: '',
-        updateInterval: 300000,
+        haUrl: '',              // Home Assistant, e.g. http://homeassistant.local:8123
+        token: '',              // optional; otherwise MMM-HA-Anzeige/.ha-token
+        updateInterval: 30000,  // asks Home Assistant, never Tado
     },
 
     tadoMe: {},
@@ -19,10 +19,6 @@ Module.register("MMM-Tado", {
     },
 
     start: function () {
-        if (this.config.updateInterval < this.defaults.updateInterval){
-            this.config.updateInterval = this.defaults.updateInterval;
-        }
-
         this.config.units = config.units;
         this.sendSocketNotification('CONFIG', this.config);
     },

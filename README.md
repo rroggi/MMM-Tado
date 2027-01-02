@@ -1,6 +1,10 @@
 # MagicMirror Module: MMM-Tado
 A MagicMirror Module for your Tado Smart Thermostat. 
 
+> **This fork reads everything from Home Assistant** (integration "Tado") instead of asking Tado itself.
+> It needs no Tado login. Home Assistant decides how fresh the values are; by itself it asks Tado only
+> every 30 minutes while no room is heating.
+
 ### The module displays the following information:
 
 * A symbol to show if the heater is currently active.
@@ -21,14 +25,8 @@ cd ~/MagicMirror/modules
 
 Clone this repository:
 ````
-git clone https://github.com/WouterEekhout/MMM-Tado
+git clone https://github.com/rroggi/MMM-Tado
 ````
-
-Install NPM dependencies from inside the MMM-Tado folder:
-```
-cd MMM-Tado/
-npm install
-```
 
 Configure the module in your `config.js` file.
 
@@ -43,9 +41,8 @@ modules: [
         module: 'MMM-Tado',
         position: 'top_right', // This can be any of the regions.
         config: {
-            username: 'your_tado_username', 
-            password: 'your_tado_password', 
-            updateInterval: 300000
+            haUrl: 'http://homeassistant.local:8123',
+            token: 'long_lived_access_token'
         }
     }
 ]
@@ -65,18 +62,16 @@ The following properties can be configured:
 	</thead>
 	<tbody>
         <tr>
-			<td><code>username</code></td>
-			<td><b>Required</b> - Your Tado username.</td>
+			<td><code>haUrl</code></td>
+			<td><b>Required</b> - Address of Home Assistant.</td>
 		</tr>
         <tr>
-			<td><code>password</code></td>
-			<td><b>Required</b> - Your Tado password.</td>
+			<td><code>token</code></td>
+			<td><b>Optional</b> - Long-lived access token. Default: the file <code>.ha-token</code> of the module <code>MMM-HA-Anzeige</code>.</td>
 		</tr>
         <tr>
             <td><code>updateInterval</code></td>
-            <td><b>Optional</b> - In milliseconds the update interval. Default: <code>300000</code> 
-            (5 minutes). This value cannot be lower than <code>300000</code>. Otherwise users get a
-             <code>Tado block</code>.</td>
+            <td><b>Optional</b> - How often Home Assistant is asked, in milliseconds. Default: <code>30000</code>.</td>
         </tr>
         <tr>
             <td><code>units</code></td>
@@ -89,7 +84,7 @@ The following properties can be configured:
 
 ---
 <p align="center">
-    <a href="https://www.tado.com">This module is powered by the Tado API.</a>    
+    <a href="https://www.tado.com">Values from Tado, read through Home Assistant.</a>    
 </p>
 
 
@@ -97,4 +92,3 @@ The following properties can be configured:
 This module is highly inspired by the 
 MMM-Toon module: https://github.com/MichMich/MMM-Toon.
 
-Using the NPM package node-tado-client: https://github.com/mattdavis90/node-tado-client
